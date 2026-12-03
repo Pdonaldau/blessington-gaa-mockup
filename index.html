@@ -422,6 +422,26 @@ a.sp{cursor:pointer}
   .pg-acts .btn{width:100%;justify-content:space-between;white-space:normal}
 }
 
+/* Site Sponsor bar (from the template, 2026-12-03): above the menu, and it stays at the top of the
+   page while the visitor scrolls. Darkest club shade only; the sponsor's own colours show only in their logo. */
+.ssp{display:block;background:var(--ink);border-bottom:1px solid var(--line-d);overflow:hidden}
+html:has(header.has-ssp){scroll-padding-top:35px}
+.ssp-in{display:flex;align-items:center;justify-content:center;gap:10px;height:34px;font-size:13px;white-space:nowrap}
+.ssp-lab{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--gold)}
+.ssp-who{display:flex;align-items:center;gap:8px;min-width:0}
+.ssp-who img{display:block;height:22px;width:auto;border-radius:4px}
+.ssp-who img.tile{box-sizing:border-box;background:#fff;padding:3px 6px}
+.ssp-who b{color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.ssp .ar{color:var(--txt-d);transition:transform .2s}
+.ssp:hover .ar{transform:translateX(3px)}
+.ssp:hover b{text-decoration:underline}
+header.has-ssp~.hero .wrap{padding-top:144px}
+.f-ssp{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:40px;padding:14px;border:1px solid var(--line-d);border-radius:var(--r);font-size:13px;color:var(--txt-d)}
+.f-ssp:hover b{text-decoration:underline}
+@media(max-width:960px){header.has-ssp nav{top:108px}}
+@media(max-width:720px){.ssp-in{height:30px;gap:8px;font-size:12px}.ssp-lab{font-size:9px;letter-spacing:1.2px}.ssp-who img{height:20px}
+  header.has-ssp nav{top:104px}}
+
 /* ---------- Reveal ---------- */
 .rv{opacity:0;transform:translateY(34px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .rv.in{opacity:1;transform:none}
@@ -687,6 +707,8 @@ footer{background:var(--night)}
 <body>
 
 <header id="hdr">
+  <!-- Site Sponsor bar, from CLUB.siteSponsor. Removed when it isn't set. -->
+  <a class="ssp" id="ssp" target="_blank" rel="sponsored noopener"><span class="wrap ssp-in"><span class="ssp-lab">Site sponsor</span><span class="ssp-who"></span><span class="ar">→</span></span></a>
   <!-- Notice banner: set in the Bixbo portal (notice section). Hidden until the portal says to show it. -->
   <div class="notice" id="notice" hidden></div>
   <div class="wrap bar">
@@ -921,6 +943,7 @@ footer{background:var(--night)}
       <div><h4>Club</h4><ul><li><a href="#story">Our story</a></li><li><a href="#page-committee">Committee</a></li><li><a href="#page-facilities">Facilities &amp; Astro</a></li><li><a href="#page-gaeilge">Gaeilge &amp; Scór</a></li><li><a href="#page-welfare">Welfare &amp; safeguarding</a></li><li><a href="#page-mental">Mental health</a></li><li><a href="#shop">Club shop</a></li><li><a href="#page-directory">Sponsors Directory</a></li></ul></div>
       <div><h4>Contact</h4><ul><li>PRO: Lisa Jackson</li><li><a href="tel:0863767534">086 376 7534</a></li><li><a href="mailto:pro.blessington.wicklow@gaa.ie">pro.blessington.wicklow@gaa.ie</a></li></ul></div>
     </div>
+    <a class="f-ssp" id="fSsp" target="_blank" rel="sponsored noopener"><span>Website supported by</span><span class="ssp-who"></span></a>
     <div class="f-bottom"><span>© <span class="js-year">2026</span> Blessington GAA &amp; LGFA</span><span>Concept mockup · not the official site</span></div>
   </div>
 </footer>
@@ -1038,6 +1061,11 @@ const CLUB = {
   // Sponsor names and logos. The logos are copies from blessingtongaa.ie, kept in media/sponsors/.
   // They show in the slim logo strip under the hero; the names scroll in the strip above the footer.
   // A 1 after the file name puts a see-through logo on a white tile, so dark lettering stays readable.
+  // The Site Sponsor: a slim bar above the menu (it stays at the top on scroll) and a line in the footer, both linking
+  // to the sponsor's website. Set null for no bar. logo = a file in media/sponsors/ (no extension) or an https link;
+  // white:1 puts it on a white tile. The link carries utm_ tags so the sponsor sees the club site's visits in their
+  // own analytics; utm:false drops them. sample:true labels it "sample". Remove that once a real sponsor is in.
+  siteSponsor: { name:'Example Sponsor', logo:'', white:0, url:'https://example.com', sample:true },
   sponsors: [['All In Fitness','all-in-fitness'],['Brew 21','brew-21'],['MyCabin','mycabin',1],['Renault','renault'],['Dacia','dacia'],
     ['Grant Thornton','grant-thornton'],['Blessington Credit Union','credit-union'],['BD Safety','bd-safety'],['Kärcher','karcher'],
     ['Sports Direct','sports-direct'],['Glenveagh','glenveagh'],['DAR Golf Construction','dar-golf'],['Hearts.ie','hearts-ie']],
@@ -1547,6 +1575,18 @@ function renderFx(f){curF=f;fxTabs();const {up,res}=splitFx(curF,curAge);
 $('#fxTabs').onclick=e=>{const b=e.target.closest('button');if(b)renderFx(b.dataset.f)};
 $('#fxAge').onclick=e=>{const b=e.target.closest('button');if(!b)return;curAge=b.dataset.a;
   $$('#fxAge button').forEach(x=>x.classList.toggle('on',x===b));renderFx(curF)};
+// Site Sponsor: the bar above the menu and the footer line. Both go when there's no name or no safe link.
+{const S=CLUB.siteSponsor, u=S&&safeLink(S.url);
+ if(S&&S.name&&/^https?:/i.test(u)){
+  const tag=where=>{if(S.utm===false||/[?&]utm_/.test(u))return u;const x=new URL(u);
+    x.searchParams.set('utm_source','blessington-gaa-website');x.searchParams.set('utm_medium','site-sponsor');x.searchParams.set('utm_content',where);return x.href};
+  const img=S.logo?(/^https:/.test(S.logo)?S.logo:`media/sponsors/${S.logo}.webp`):'';
+  const who=(img?`<img${S.white?' class="tile"':''} src="${esc(img)}" alt="" onerror="this.remove()">`:'')
+    +`<b>${esc(S.name)}</b>`+(S.sample?' <span class="sample">sample</span>':'');
+  [['#ssp','top-bar','Site sponsor'],['#fSsp','footer','Website supported by']].forEach(([id,where,lab])=>{const a=$(id);
+    a.href=tag(where);a.querySelector('.ssp-who').innerHTML=who;a.setAttribute('aria-label',`${lab}: ${S.name} (opens in a new tab)`)});
+  $('#hdr').classList.add('has-ssp');
+ } else {$('#ssp').remove();$('#fSsp').remove()}}
 lotto=normLotto(CLUB.lotto.sample); paintLotto();
 // CLUB's dated copies stand in until the portal has news or a lotto jackpot.
 if((CLUB.news||[]).length) CODE.news={list:CLUB.news.map(normNews),state:'snapshot'};
