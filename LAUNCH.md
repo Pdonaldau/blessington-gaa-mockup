@@ -1,5 +1,9 @@
 # Launch checklist
 
+> **Superseded (2026-12-03).** Launch follows `Desktop\Bixbo-Clients\migration\RUNBOOK.md`.
+> The Google Sheet steps below no longer apply: the club changes content by email or the
+> Bixbo portal. Only the "Facts to confirm" list is still current.
+
 Do these steps only after the club committee approves the rebuild.
 Until then the site stays a concept: hidden from search engines and labelled as a mockup.
 

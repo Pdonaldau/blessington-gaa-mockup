@@ -781,7 +781,7 @@ footer{background:var(--night)}
         <dl><div><dt>Last draw</dt><dd id="lotLast">—</dd></div><div><dt>Next draw</dt><dd id="lotNext">—</dd></div><div><dt>Draw day in</dt><dd id="lottoCd">—</dd></div><div><dt>Match 3</dt><dd id="lotM3">—</dd></div></dl>
         <span class="btn btn-gold">Pick your numbers <span class="ar">→</span></span>
       </a>
-      <!-- Two cards: the newest rows of the News sheet, topped up from CLUB.pinned. -->
+      <!-- Two cards: the portal's news posts, else CLUB.news, topped up from CLUB.pinned. -->
       <div id="newsSlot" style="display:contents"></div>
       <div class="tile t-join rv">
         <div><h3>2026 membership is open</h3><p>Players from €<span class="js-from">60</span> · families capped at €<span class="js-cap">420</span></p></div>
@@ -814,7 +814,7 @@ footer{background:var(--night)}
       <div>
         <div class="kicker">Match centre</div>
         <h2 class="h2 disp">Fixtures &amp; results <span class="sample">sample data</span></h2>
-        <p class="sub">Updated from the club’s Google Sheet. Filter by code and age.</p>
+        <p class="sub">Every team, every code. Filter by code and age.</p>
       </div>
       <div class="fx-filters">
         <div class="tabs" id="fxTabs" role="group" aria-label="Filter by code"></div>
@@ -944,25 +944,79 @@ const CLUB = {
     drawTime: '',          // 'HH:MM' once the club confirms it. Empty = count down to the draw day.
     match3: 300,
     // Shown only while there is no live lotto data, and labelled "sample" on the page.
-    sample: { date: '2026-10-27', numbers: '13 15 18 21', jackpot: 8200, result: 'No winner' }
+    sample: { date: '2026-10-27', numbers: '13 15 18 21', jackpot: 8200, result: 'No jackpot winner' },
+    asOf: '27 Oct 2026'    // the sample above is the club's real last draw on this date. Empty = labelled "sample".
   },
-  // Paste the Sheet's "Publish to web" link (Entire document) here. See SHEET-SETUP.md.
-  // The site finds each tab by its name: Fixtures, News, Lotto, Directory, Club, Pages.
-  // Empty = sample data, labelled "sample". A link or tab that fails shows a "check Facebook" message.
-  sheet: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5qFrzFGQ0QM6s2HwgZxZFVXMsPjZ4Fzg0sy7imQNs3-reCRDaFnjcbFRh7z9PvABM2_eqHMdsco-W/pubhtml',
-  // Optional: a separate CSV link for one tab. A link here wins over the tab found through `sheet`.
-  // club = the Club tab (lotto rule, prices, ticker, shop note). pages = the Pages tab (text of the panels below).
-  // Both override the settings here; while they are empty or failing, the settings here are used.
-  sheets: { fixtures: '', news: '', lotto: '', directory: '', club: '', pages: '' },
+  // Fixtures and results: a dated copy from the Wicklow GAA fixtures pages (22 Nov 2026). After launch they come from
+  // the Foireann API; until the key arrives the live site links to the county fixtures instead.
+  fixturesAsOf: '22 Nov 2026',
+  fixtures: [
+    {date:'2026-08-10',time:'19:00',group:'Football',team:'Minor A Football Championship - Round 2',opponent:'Rathnew',home:'Away',score:'0-14 v 1-13',result:'L'},
+    {date:'2026-08-13',time:'19:30',group:'Football',team:'Junior B Football Championship Group 1 - Round 1',opponent:'Kilcoole',home:'Home',score:'4-10 v 2-5',result:'W'},
+    {date:'2026-08-14',time:'19:30',group:'Football',team:'Senior Football Championship Group 1 - Round 2',opponent:'Naomh Teagain/Kiltegan',home:'Away',score:'2-17 v 1-16',result:'W'},
+    {date:'2026-08-15',time:'18:30',group:'Ladies Football',team:'LGFA Senior Championship - Round 3',opponent:'Éire Óg Greystones',home:'Home',score:'8-20 v 2-4',result:'W'},
+    {date:'2026-08-16',time:'10:00',group:'Ladies Football',team:'Under 14A LGFA League - Division 1 - Round 6',opponent:'Annacurra',home:'Away',score:'2-5 v 6-17',result:'L'},
+    {date:'2026-08-19',time:'19:00',group:'Football',team:'U15 A Football Championship - Round 4',opponent:'Arklow Geraldines Ballymoney',home:'Home',score:'6-15 v 3-13',result:'W'},
+    {date:'2026-08-20',time:'19:30',group:'Football',team:'U14 D Football Championship - Round 2',opponent:'Sallins',home:'Away',score:'9-10 v 4-11',result:'W'},
+    {date:'2026-08-21',time:'19:00',group:'Football',team:'Junior A Football Championship - Round 2',opponent:'Kilmacanogue',home:'Away',score:'0-12 v 2-14',result:'L'},
+    {date:'2026-08-21',time:'19:20',group:'Ladies Football',team:'Under 16C LGFA Championship - Round 1',opponent:"St Patrick's",home:'Away',score:'2-7 v 2-9',result:'L'},
+    {date:'2026-08-22',time:'16:30',group:'Ladies Football',team:'LGFA Senior Championship - Round 4',opponent:'Tinahely',home:'Away',score:'0-9 v 0-15',result:'L'},
+    {date:'2026-08-23',time:'15:00',group:'Ladies Football',team:'LGFA Under 14B Championship Group 1 - Round 1',opponent:'Bray Emmets',home:'Away',score:'7-12 v 4-10',result:'W'},
+    {date:'2026-08-23',time:'17:30',group:'Ladies Football',team:'LGFA Junior B Championship Group 1 - Round 5',opponent:'Baltinglass',home:'Home',score:'2-11 v 4-8',result:'L'},
+    {date:'2026-08-27',time:'19:00',group:'Ladies Football',team:'Under 16A LGFA Championship Group 2 - Round 2',opponent:'St Nicholas',home:'Away',score:'7-14 v 4-4',result:'W'},
+    {date:'2026-08-27',time:'19:15',group:'Ladies Football',team:'Under 16C LGFA Championship - Round 2',opponent:'Éire Óg Greystones',home:'Home',score:'2-3 v 3-5',result:'L'},
+    {date:'2026-08-27',time:'19:30',group:'Football',team:'Junior B Football Championship Group 1 - Round 2',opponent:'Éire Óg Greystones',home:'Away',score:'0-4 v 1-12',result:'L'},
+    {date:'2026-08-29',time:'18:30',group:'Football',team:'Senior Football Championship Group 1 - Round 3',opponent:'Baltinglass',home:'Away',score:'0-11 v 0-23',result:'L'},
+    {date:'2026-08-30',time:'13:30',group:'Ladies Football',team:'LGFA Under 14B Championship Group 1 - Round 2',opponent:'Rathnew',home:'Home',score:'5-6 v 7-8',result:'L'},
+    {date:'2026-08-30',time:'14:00',group:'Football',team:'Junior A Football Championship - Round 3',opponent:'Kilcoole',home:'Away',score:'1-4 v 1-19',result:'L'},
+    {date:'2026-09-02',time:'19:00',group:'Football',team:'U15 A Football Championship - Round 5',opponent:'Rathnew',home:'Home',score:'3-18 v 1-11',result:'W'},
+    {date:'2026-09-03',time:'19:00',group:'Ladies Football',team:'Under 16A LGFA Championship Group 2 - Round 3',opponent:'An Tóchar',home:'Home',score:'4-11 v 2-5',result:'W'},
+    {date:'2026-09-03',time:'20:00',group:'Football',team:'U14 D Football Championship - Round 3',opponent:'Sarsfields',home:'Away',score:'3-3 v 0-6',result:'W'},
+    {date:'2026-09-05',time:'16:00',group:'Ladies Football',team:'LGFA Senior Championship - Round 5',opponent:'Bray Emmets',home:'Home',score:'0-10 v 2-6',result:'L'},
+    {date:'2026-09-07',time:'19:00',group:'Football',team:'Minor A Football Championship - Round 4',opponent:'Arklow Geraldines Ballymoney',home:'Home',score:'6-11 v 0-11',result:'W'},
+    {date:'2026-09-10',time:'19:00',group:'Ladies Football',team:'Under 16D LGFA Championship - Semi Final',opponent:'Newtown',home:'Away',score:'1-2 v 4-13',result:'L'},
+    {date:'2026-09-10',time:'19:15',group:'Ladies Football',team:'Under 16A LGFA Championship - Semi Final',opponent:'Éire Óg Greystones',home:'Home',score:'5-12 v 7-8',result:'L'},
+    {date:'2026-09-10',time:'19:30',group:'Football',team:'Junior B Football Championship Group 1 - Round 3',opponent:'Newtown',home:'Home',score:'1-16 v 1-1',result:'W'},
+    {date:'2026-09-11',time:'19:45',group:'Football',team:'Junior A Football Championship - Quarter Final',opponent:'Ballinacor',home:'Away',score:'0-7 v 1-16',result:'L'},
+    {date:'2026-09-12',time:'18:00',group:'Football',team:'Senior Football Championship - Quarter Final',opponent:"St Patrick's",home:'Away',score:'2-16 v 2-13',result:'W'},
+    {date:'2026-09-13',time:'14:30',group:'Ladies Football',team:'LGFA Under 14B Championship Group 1 - Round 3',opponent:'Emmet Carn An Bhua',home:'Home',score:'7-11 v 2-5',result:'W'},
+    {date:'2026-09-16',time:'19:30',group:'Football',team:'U15 A Football Championship - A Semi Final',opponent:"St Patrick's",home:'Home',score:'2-7 v 2-4',result:'W'},
+    {date:'2026-09-17',time:'19:30',group:'Football',team:'U14 D Football Championship - Round 4',opponent:'Naas',home:'Away',score:'1-3 v 2-12',result:'L'},
+    {date:'2026-09-19',time:'12:00',group:'Football',team:'U15 A Football Championship - U15 A Final',opponent:'Éire Óg Greystones',home:'Away',score:'0-5 v 5-6',result:'L'},
+    {date:'2026-09-19',time:'16:00',group:'Ladies Football',team:'LGFA Senior Championship - Semi Final',opponent:'Tinahely',home:'Away',score:'0-11 v 3-10',result:'L'},
+    {date:'2026-09-20',time:'11:00',group:'Football',team:'Minor A Football Championship - Round 5',opponent:'Michael Dwyers',home:'Away',score:'2-6 v 0-11',result:'W'},
+    {date:'2026-09-20',time:'16:15',group:'Ladies Football',team:'Under 14B LGFA Championship - Semi Final',opponent:'Annacurra',home:'Away',score:'2-7 v 3-10',result:'L'},
+    {date:'2026-09-24',time:'20:00',group:'Football',team:'Junior B Football Championship Group 1 - Round 4',opponent:'Hollywood',home:'Away',score:'0-8 v 2-9',result:'L'},
+    {date:'2026-09-26',time:'16:30',group:'Football',team:'Senior Football Championship - Semi-Final',opponent:'Baltinglass',home:'Away',score:'1-17 v 1-15',result:'W'},
+    {date:'2026-09-30',time:'18:30',group:'Football',team:'U14 D Football Championship - Round 6',opponent:'Eadestown',home:'Away',score:'5-14 v 3-4',result:'W'},
+    {date:'2026-10-03',time:'11:00',group:'Football',team:'Minor Football Championship Knockout - Cup Division 1 - A Semi Final',opponent:'Rathnew',home:'Home',score:'2-12 v 2-6',result:'W'},
+    {date:'2026-10-04',time:'12:00',group:'Football',team:'U14 D Football Championship - Round 7',opponent:'Maynooth',home:'Away',score:'4-8 v 2-13',result:'W'},
+    {date:'2026-10-11',time:'14:00',group:'Football',team:'Senior Football Championship - Final',opponent:'An Tóchar',home:'Away',score:'1-7 v 0-21',result:'L'},
+    {date:'2026-10-16',time:'19:30',group:'Ladies Football',team:'LGFA Minor A Football Championship Group 1 - Round 1',opponent:'Éire Óg Greystones',home:'Away',score:'2-8 v 2-7',result:'W'},
+    {date:'2026-10-18',time:'09:30',group:'Football',team:'U14 D Football Championship - Semi Final',opponent:'Eadestown',home:'Away',score:'3-11 v 1-11',result:'W'},
+    {date:'2026-10-18',time:'14:00',group:'Football',team:'Minor Football Championship Knockout - Cup Division 1 - Minor A Final',opponent:"St Patrick's",home:'Away',score:'1-20 v 5-12',result:'L'},
+    {date:'2026-10-27',time:'19:30',group:'Ladies Football',team:'LGFA Minor A Football Championship Group 1 - Round 2',opponent:'Tinahely',home:'Home',score:'5-11 v 6-6',result:'W'},
+    {date:'2026-10-30',time:'19:30',group:'Ladies Football',team:'LGFA Minor A Football Championship Group 1 - Round 3',opponent:'Arklow Geraldines Ballymoney',home:'Home',score:'1-3 v 7-9',result:'L'},
+    {date:'2026-11-06',time:'20:00',group:'Football',team:'U19 A Football Championship - Round 1',opponent:'Tomnafinogue',home:'Home',score:'1-14 v 3-6',result:'W'},
+    {date:'2026-11-08',time:'11:15',group:'Ladies Football',team:'Minor A LGFA Championship - Semi Final',opponent:'Annacurra',home:'Away',score:'3-8 v 3-15',result:'L'},
+    {date:'2026-11-12',time:'20:00',group:'Football',team:'Hennessy Cup - Semi Final',opponent:'Hollywood',home:'Home',score:'2-12 v 3-7',result:'W'},
+    {date:'2026-11-27',time:'20:00',group:'Football',team:'U19 A Football Championship - Quarter Final',opponent:'Bray Emmets',home:'Home'}
+  ],
+  // News when the portal has no posts. Newest first; the two newest show in "Right now".
+  news: [
+    {date:'2026-11-20',tag:'Ladies',title:'Senior Ladies management for 2027',text:'We would like to welcome our new Senior Ladies Management to the club.',link:'https://www.facebook.com/BlessingtonGAA/'}
+  ],
   // Bixbo portal (bixbo.com/admin): the club's published content. It sets the notice banner, and when
   // filled it takes over news, lotto and sponsors. An empty portal section, or a portal that can't be
-  // reached, leaves the Sheet (or the settings here) in charge. Empty = portal not used.
+  // reached, leaves the settings here in charge. Empty = portal not used.
   portal: 'https://bixbo.com/content/blessington-gaa/content.json',
   // The codes the club plays. Each gets a fixtures filter button: football, ladies, hurling, camogie.
-  // A code with games in the Fixtures tab gets a button even if it isn't listed here.
+  // A code with games in CLUB.fixtures gets a button even if it isn't listed here.
   codes: ['football', 'ladies', 'hurling'],
-  // The Sponsors Directory panel, opened by any link to #page-directory. Listings come from the Directory sheet tab.
+  // The Sponsors Directory panel, opened by any link to #page-directory. Listings go in `listings`
+  // (fields as in SAMPLE_BIZ in the script). Empty shows sample listings. Bixbo updates them when the club emails a change.
   directory: {
+    listings: [],
     intro: 'Local businesses that back Blessington GAA. Support them and you support the club.',
     join: 'mailto:pro.blessington.wicklow@gaa.ie?subject=Sponsors%20Directory%20listing',
     todo: ['The listing fee, and what each tier includes: main sponsor, club sponsor and member business.']
@@ -1111,7 +1165,7 @@ const CLUB = {
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
-// Text is escaped before it touches the page, so nothing typed in a Sheet cell can run as code.
+// Text is escaped before it touches the page, so nothing typed in CLUB or the portal can run as code.
 const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const eur = n => '€'+Math.round(n).toLocaleString('en-IE');
 
@@ -1145,8 +1199,8 @@ $$('.js-years').forEach(e=>e.textContent=YEAR-CLUB.founded);
 
 /* ---------- ticker & sponsors ---------- */
 function paintTicker(){
-  // The jackpot joins the ticker only when it is live data, never the sample figure.
-  const items=[...(lottoState==='live'&&lotto&&lotto.jackpot?['Lotto jackpot '+eur(lotto.jackpot)]:[]),...CLUB.ticker];
+  // The jackpot joins the ticker only when it is real data (portal or a dated copy), never the sample figure.
+  const items=[...(lottoState!=='sample'&&lotto&&lotto.jackpot?['Lotto jackpot '+eur(lotto.jackpot)]:[]),...CLUB.ticker];
   $('#ticker').innerHTML=[...items,...items].map(t=>`<span><em>●</em>${esc(t)}</span>`).join('')}
 // Each sponsor is [name, logo file in media/sponsors/ or a full portal image link, 1 for a white tile].
 function paintSponsors(){const src=f=>/^https:/.test(f)?f:`media/sponsors/${f}.webp`;
@@ -1242,7 +1296,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
 $$('.rv').forEach(el=>io.observe(el));
 
 /* ---------- lotto: last draw from data, next draw from the rule in CLUB.lotto ---------- */
-let lotto=null, lottoState='sample';   // 'sample' | 'live' | 'down'
+let lotto=null, lottoState='sample';   // 'sample' | 'snapshot' (CLUB.lotto.asOf) | 'live' (portal)
 function normLotto(r){const d=parseDate(r.date), j=Math.round(parseFloat(String(r.jackpot??'').replace(/[^\d.]/g,'')))||0;
   return {d, jackpot:j, result:String(r.result??'').trim(), next:parseDate(r.next),
     numbers:(String(r.numbers??'').match(/\d+/g)||[]).map(Number).filter(n=>n>0&&n<100).slice(0,8)}}
@@ -1260,7 +1314,7 @@ function paintLotto(){const L=CLUB.lotto, d=lotto, first=parseDate(L.firstDraw);
   $('#lotLast').textContent=d&&d.d?fmtShort(d.d):'—';
   $('#lotM3').textContent=$('#lotM3b').textContent=eur(L.match3);
   $('#jackpot2').textContent=d&&d.jackpot?eur(d.jackpot):'—';
-  $('#lotNote').textContent=lottoState==='down'?'Lotto results are unavailable right now. Check the club Facebook page.':'Jackpot for the next draw';
+  $('#lotNote').textContent=lottoState==='snapshot'?`Jackpot for the next draw, as of ${CLUB.lotto.asOf}`:'Jackpot for the next draw';
   if(!(d&&d.jackpot)) {$('#jackpot')._run=-1;$('#jackpot').textContent='—'}
   else if($('.t-lotto').classList.contains('in')) countUp($('#jackpot'),d.jackpot,'€');
   if(first) $('#lotRule').textContent=({7:'Every ',14:'Every second '}[L.everyDays]||`Every ${L.everyDays} days, on a `)+part(first,{weekday:'long'});
@@ -1291,69 +1345,21 @@ function showPath(k){const p=paths[k];
   $$('.path').forEach(b=>b.classList.toggle('on',b.dataset.p===k))}
 $$('.path').forEach(b=>b.onclick=()=>showPath(b.dataset.p)); showPath('kids');
 
-/* ---------- Google Sheet: one published CSV link per tab ----------
-   Column headings are matched by name, in any order, ignoring capitals, spaces and punctuation. */
-const HEAD={section:'group',homeoraway:'home',homeaway:'home',venue:'home',drawdate:'date',nextjackpot:'jackpot',
-  nextdraw:'next',winner:'result',category:'tag',headline:'title',summary:'text',url:'link',
-  business:'name',businessname:'name',description:'text',level:'tier',web:'website',email:'email',emailaddress:'email',phonenumber:'phone'};
-function parseCSV(text){const rows=[];let row=[],f='',q=false;for(let i=0;i<text.length;i++){const c=text[i];
-  if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
-  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
-  if(f||row.length){row.push(f);rows.push(row)}
-  if(!rows.length) return {head:[],rows:[]};
-  const head=rows.shift().map(x=>{const n=x.toLowerCase().replace(/[^a-z0-9]/g,'');return HEAD[n]||n});
-  return {head,rows:rows.filter(r=>r.some(x=>x.trim())).map(r=>Object.fromEntries(head.map((k,i)=>[k,(r[i]||'').trim()])))}}
-// Fetches one tab. Fails on a slow or broken link, and on a page that is not the expected sheet
-// (for example the Sheet's edit link pasted in place of the published CSV link).
-async function loadSheet(url,need){const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),8000);
-  try{const res=await fetch(url,{cache:'no-store',signal:ctl.signal});if(!res.ok)throw new Error('HTTP '+res.status);
-    const {head,rows}=parseCSV((await res.text()).replace(/^﻿/,''));
-    if(!need.every(k=>head.includes(k)))throw new Error('Not the expected sheet');
-    return rows}
-  finally{clearTimeout(timer)}}
-// One published link for the whole Sheet: read its tab list (name and gid) and build a CSV link per tab.
-// A tab that can't be found gets a link that fails, so it shows the "check Facebook" message, not samples.
-const TAB_NAMES=['fixtures','news','lotto','directory','club','pages'];
-async function sheetTabs(link){const base=String(link).trim().replace(/\/pub(html)?(\?.*)?$/,'');
-  if(!/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[\w-]+$/.test(base))throw new Error('Not a published Sheet link');
-  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),8000);
-  try{const res=await fetch(base+'/pubhtml',{cache:'no-store',signal:ctl.signal});if(!res.ok)throw new Error('HTTP '+res.status);
-    const html=await res.text(), out={};
-    for(const m of html.matchAll(/name: "([^"]+)"[^}]*?gid: "(\d+)"/g)) out[m[1].trim().toLowerCase()]=base+'/pub?gid='+m[2]+'&single=true&output=csv';
-    return out}
-  finally{clearTimeout(timer)}}
-async function loadLive(){const s=CLUB.sheets;
-  if(CLUB.sheet){let tabs={};try{tabs=await sheetTabs(CLUB.sheet)}catch(e){}
-    for(const k of TAB_NAMES) if(!s[k]) s[k]=tabs[k]||'data:,'}
-  if(s.fixtures) loadSheet(s.fixtures,['date','team','opponent'])
-    .then(r=>{fixtures=r.map(normFx).filter(Boolean);fxState='live'},()=>{fixtures=[];fxState='down'}).then(()=>renderFx(curF));
-  // Lotto and news from the Sheet go into SHEET; showData() picks the portal's version when it has one.
-  if(s.lotto) loadSheet(s.lotto,['date','jackpot'])
-    .then(r=>{const d=r.map(normLotto).filter(x=>x.d).sort((a,b)=>b.d-a.d)[0];if(!d)throw new Error('No draws');SHEET.lotto={d,state:'live'}})
-    .catch(()=>{SHEET.lotto={d:null,state:'down'}}).then(showData);
-  if(s.news) loadSheet(s.news,['title'])
-    .then(r=>{SHEET.news={list:r.map(normNews).filter(x=>x.title),state:'live'}},()=>{SHEET.news={list:[],state:'down'}}).then(showData);
-  if(s.directory) loadSheet(s.directory,['name','tag'])
-    .then(r=>{const l=r.map(normBiz).filter(b=>b.name);if(l.length){biz=l;bizState='live'}},()=>{biz=[];bizState='down'})
-    .then(()=>{if(pg.open&&location.hash==='#page-directory')route()});
-  if(s.club) loadSheet(s.club,['setting','value']).then(applyClub,()=>{});   // a failure keeps the settings in CLUB
-  if(s.pages) loadSheet(s.pages,['page','group','text'])
-    .then(applyPages,()=>{pagesState='down'}).then(()=>{if(pg.open)route()})}
 
 /* ---------- Bixbo portal: content.json published from bixbo.com/admin ----------
    { content: { notice:{show,message,link}, news:{posts:[{title,date,tag,body,link}]},
                 lotto:{jackpot,lastDraw,lastNumbers,result,drawDate}, sponsors:{list:[{name,logo:{src}}]} } }
-   A filled section wins over the Sheet; an empty one, or a failed fetch, leaves the Sheet in charge.
+   A filled section wins over CLUB; an empty one, or a failed fetch, leaves CLUB in charge.
    Live preview: inside the portal's editor this page sits in a frame. It tells the portal it is
    ready, then redraws from each unpublished draft the portal sends, and outlines the part being edited. */
-const SHEET={news:null,lotto:null}, PORTAL={news:null,lotto:null}, CODE_SPONSORS=CLUB.sponsors.slice();
-// news and lotto on the page: the portal's when it has them, else the Sheet's, else the samples.
+const CODE={news:null,lotto:null}, PORTAL={news:null,lotto:null}, CODE_SPONSORS=CLUB.sponsors.slice();
+// news and lotto on the page: the portal's when it has them, else CLUB's dated copy, else the samples.
 function showData(){
-  const n=PORTAL.news||SHEET.news||{list:SAMPLE_NEWS.map(normNews),state:'sample'};
-  const l=PORTAL.lotto||SHEET.lotto||{d:null,state:'sample'};
+  const n=PORTAL.news||CODE.news||{list:SAMPLE_NEWS.map(normNews),state:'sample'};
+  const l=PORTAL.lotto||CODE.lotto||{d:null,state:'sample'};
   news=n.list;newsState=n.state;newsSlots=!!n.slots;lotto=l.d;lottoState=l.state;
   paintNews();paintLotto();
-  if(previewing) spot(...lastSpot)}   // a repaint (e.g. the Sheet arriving late) drops the outline
+  if(previewing) spot(...lastSpot)}   // a repaint drops the outline
 const portalImg = v => v&&typeof v.src==='string'&&/^https:\/\/bixbo\.com\/content\/[\w-]+\/media\/[\w.-]+$/.test(v.src)?v.src:'';
 let previewing=false, spotId='';
 function applyPortal(c,focus){c=c&&typeof c==='object'?c:{};
@@ -1364,7 +1370,7 @@ function applyPortal(c,focus){c=c&&typeof c==='object'?c:{};
   else if(focus==='notice') el.textContent=msg?`Banner is off. Turn on "Show the banner" to show: ${msg}`:'Banner is off. Type a message and turn on "Show the banner".';
   el.hidden=!on&&focus!=='notice';
   // Portal posts are slots: Post 1 is the first "Right now" card, Post 2 the second. An empty slot
-  // gets a standing card from CLUB.pinned. Both empty = the Sheet's news.
+  // gets a standing card from CLUB.pinned. Both empty = CLUB.news.
   const slots=(c.news&&Array.isArray(c.news.posts)?c.news.posts:[]).slice(0,2)
     .map(p=>p&&String(p.title??'').trim()?normNews({date:p.date,tag:String(p.tag??'').trim(),title:p.title,text:p.body,link:p.link}):null);
   PORTAL.news=slots.some(Boolean)?{list:slots,state:'live',slots:true}:null;
@@ -1393,52 +1399,18 @@ if(CLUB.portal&&window.parent!==window){const origin=new URL(CLUB.portal).origin
     previewing=true;applyPortal(m.content,m.focus);spot(m.focus,typeof m.item==='string'?m.item:'')});
   window.parent.postMessage({type:'bixbo:ready'},origin)}
 
-/* ---------- Club tab: Setting | Value. Only the settings named here can change. ---------- */
-function applyClub(rows){const L=CLUB.lotto, num=v=>{const n=parseFloat(String(v).replace(/[^\d.]/g,''));return isFinite(n)?n:null}, tick=[];
-  for(const r of rows){const k=String(r.setting??'').toLowerCase().replace(/[^a-z0-9]/g,''), v=String(r.value??'').trim(), n=num(v);
-    if(k==='lottofirstdraw'){const d=parseDate(v);if(d)L.firstDraw=iso(d)}
-    else if(k==='lottodaysbetweendraws'){if(n>=1&&n<=60)L.everyDays=Math.round(n)}
-    else if(k==='lottodrawtime'){const t=parseTime(v);L.drawTime=t?`${pad(t[0])}:${pad(t[1])}`:''}
-    else if(k==='lottomatch3prize'){if(n!==null)L.match3=n}
-    else if(k==='familycap'){if(n)CLUB.familyCap=n}
-    else if(k.startsWith('price')){const m=CLUB.membership.find(x=>x[1]!==undefined&&key(x[0]).toLowerCase()===k.slice(5));if(m&&n!==null)m[1]=n}
-    else if(k==='ticker'){if(v)tick.push(v)}
-    else if(k==='shopnote') CLUB.shopNote=v}
-  if(tick.length) CLUB.ticker=tick;
-  paintShopNote(); paintMem(); paintLotto()}
-
-/* ---------- Pages tab: Page | Section | Label | Text ----------
-   Page is a panel's title or key. Section "Intro" holds the opening paragraphs; "To come" rows show as
-   "Content to come from the club". In any other section, a row with a Label is a line in a two-column list,
-   a Label of "-" is a bullet point, and an empty Label is a paragraph. A page with rows in the tab is built
-   only from them. A page with no rows keeps its text from CLUB.pages. Links and buttons stay in CLUB.pages. */
-let pagesState='code';   // 'code' | 'live' | 'down'
-function applyPages(rows){const nk=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]/g,''), built={};
-  for(const r of rows){const pk=nk(r.page), k=Object.keys(CLUB.pages).find(x=>nk(x)===pk||nk(CLUB.pages[x].t)===pk);
-    const h=String(r.group??'').trim(), lab=String(r.label??'').trim(), t=String(r.text??'').trim();
-    if(!k||!t) continue;
-    const p=built[k]??={p:[],sec:[],todo:[]};
-    if(!h||/^intro$/i.test(h)){p.p.push(t);continue}
-    if(/^to ?come$/i.test(h)){p.todo.push(t);continue}
-    let s=p.sec.find(x=>x.h===h); if(!s) p.sec.push(s={h,p:[],rows:[],list:[]});
-    if(!lab) s.p.push(t); else if(/^[-•*]$/.test(lab)) s.list.push(t); else s.rows.push([lab,t])}
-  for(const [k,b] of Object.entries(built)){const p=CLUB.pages[k];
-    p.p=b.p; p.todo=b.todo; delete p.src;
-    p.sec=b.sec.map(s=>({h:s.h,p:s.p.length?s.p:undefined,rows:s.rows.length?s.rows:undefined,list:s.list.length?s.list:undefined}))}
-  pagesState='live'}
 
 /* ---------- news: the "Right now" cards ---------- */
-// A Sheet link is only used if it is a plain web address or an in-page #anchor.
+// A portal or settings link is only used if it is a plain web address or an in-page #anchor.
 const safeLink = v => {const s=String(v??'').trim();return /^https?:\/\/[^\s"'<>]+$/i.test(s)||/^#[\w-]+$/.test(s)?s:''};
 function normNews(r){const d=parseDate(r.date);
   return {d, when:d?`${fmtShort(d)} ${d.getFullYear()}`:String(r.date??''), tag:r.tag||'Club news', title:String(r.title??''), text:String(r.text??''), link:safeLink(r.link)}}
 const SAMPLE_NEWS=[{date:iso(addDays(today(),-9)),tag:'Development',title:'New clubhouse gets the green light',text:'Planning granted by Wicklow County Council for a new clubhouse at Blessington Demesne.',link:'#page-development'}];
-let news=SAMPLE_NEWS.map(normNews), newsState='sample';   // 'sample' | 'live' | 'down'
+let news=SAMPLE_NEWS.map(normNews), newsState='sample';   // 'sample' | 'snapshot' (CLUB.news) | 'live' (portal)
 let newsSlots=false;   // true = portal posts, kept in their slot order
 function paintNews(){let cards;
   if(newsSlots){const pins=[...CLUB.pinned];cards=[0,1].map(i=>news[i]||pins.shift()).filter(Boolean)}
   else{cards=[...news].sort((a,b)=>(b.d||0)-(a.d||0)).slice(0,2).map(n=>({...n,sample:newsState==='sample'}));
-    if(newsState==='down') cards.push({tag:'Club news',title:'News is unavailable right now',text:'Check the club Facebook page for the latest.',link:CLUB.social.facebook,cta:'Open Facebook'});
     for(const p of CLUB.pinned){if(cards.length>=2)break;cards.push(p)}}
   $('#newsSlot').innerHTML=cards.map((c,i)=>{const ext=/^https?:/i.test(c.link||''), el=c.link?'a':'div';
     return `<${el} class="tile ${i?'t-allstars':'t-news'}"${c.link?` href="${esc(c.link)}"${ext?' target="_blank" rel="noopener"':''}`:''}>
@@ -1448,9 +1420,9 @@ function paintNews(){let cards;
       ${c.link?`<span class="go">${esc(c.cta||'Read more')} <span class="ar">→</span></span>`:''}</${el}>`}).join('')}
 
 /* ---------- Sponsors Directory: the #page-directory panel ----------
-   Sheet columns: Name | Category | Tier | Description | Phone | Email | Website | Address | Logo | Facebook | Instagram
+   Listing fields (CLUB.directory.listings): name, tag (category), tier, text, phone, email, website, address, logo, facebook, instagram
    Tier: "Main sponsor", "Sponsor" or "Member". Main sponsors come first, with a gold border. */
-// Made-up businesses for the demo. The panel heading labels them "sample listings". An empty Directory tab keeps them, so the panel never shows empty.
+// Made-up businesses for the demo. The panel heading labels them "sample listings". An empty CLUB.directory.listings keeps them, so the panel never shows empty.
 // 01 000 0000 is not a real number, so a test tap on "Call" rings nobody.
 const SAMPLE_BIZ=[
   {name:'Sample Motors',tag:'Motoring',tier:'Main sponsor',text:'Example listing. A main sponsor is listed first, with a gold border.',phone:'01 000 0000',website:'https://example.com',address:'Blessington, Co. Wicklow',facebook:'https://www.facebook.com/'},
@@ -1472,7 +1444,8 @@ function normBiz(r){const phone=String(r.phone??'').trim(), tel=phone.replace(/[
   return {name:String(r.name??'').trim(), cat:String(r.tag??'').trim()||'Other', tier:tierOf(String(r.tier??'')), text:String(r.text??'').trim(),
     phone:tel.length>=7?phone:'', tel, email:/^[^\s@<>"'?&]+@[\w-]+(\.[\w-]+)+$/.test(mail)?mail:'', web:webLink(r.website),
     addr:String(r.address??'').trim(), logo:/^https:/i.test(logo)?logo:'', fb:webLink(r.facebook), ig:webLink(r.instagram)}}
-let biz=SAMPLE_BIZ.map(normBiz), bizState='sample', dirCat='all', dirQ='';   // bizState: 'sample' | 'live' | 'down'
+const OWN_BIZ=((CLUB.directory||{}).listings||[]).map(normBiz).filter(b=>b.name);
+let biz=OWN_BIZ.length?OWN_BIZ:SAMPLE_BIZ.map(normBiz), bizState=OWN_BIZ.length?'club':'sample', dirCat='all', dirQ='';   // bizState: 'sample' | 'club'
 const initials = n => n.split(/\s+/).filter(w=>/^[A-Za-zÀ-ÿ0-9]/.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'•';
 // Each card is a compact row: logo, name, tier and category. A tap opens the details in place.
 const openBiz=new Set();
@@ -1497,8 +1470,6 @@ function dirHTML(){const D=CLUB.directory;
     <div class="dir-cats" id="dirCats" role="group" aria-label="Filter by category"></div>
     <div class="dir-grid" id="dirGrid" aria-live="polite"></div>${todoHTML(D.todo)}`}
 function paintDir(){const g=$('#dirGrid');if(!g)return;
-  if(bizState==='down'){$('#dirCats').innerHTML='';
-    g.innerHTML=`<p class="dir-none">The directory is unavailable right now. Check the club <a href="${esc(CLUB.social.facebook)}" target="_blank" rel="noopener">Facebook page</a>.</p>`;return}
   const cats=[...new Set(biz.map(b=>b.cat))].sort();
   if(!cats.includes(dirCat)) dirCat='all';
   $('#dirCats').innerHTML=['all',...cats].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===dirCat}"${c===dirCat?' class="on"':''}>${c==='all'?'All':esc(c)}</button>`).join('');
@@ -1515,7 +1486,7 @@ function wireDir(){const q=$('#dirQ');q.value=dirQ;q.oninput=()=>{dirQ=q.value;p
 
 /* ---------- fixtures & results ----------
    One row per game. A row with a score is a result; a row without one is a fixture.
-   Sheet columns: Date | Time | Section | Team | Opponent | Home or Away | Score | Result (W/L/D)  */
+   Row fields (CLUB.fixtures): date, time, group, team, opponent, home, score, result (W/L/D)  */
 // Sample fixtures sit on the weekends either side of today, so the demo never goes stale.
 const sat = w => {const d=today();return addDays(d,6-d.getDay()+7*w)}, sun = w => addDays(sat(w),1);
 const SAMPLE_FIXTURES=[
@@ -1530,7 +1501,7 @@ const SAMPLE_FIXTURES=[
   {date:iso(sun(-2)),group:'Hurling',team:'Hurling · Junior',opponent:'Avondale',home:'Home',score:'1-14 v 0-12',result:'W'},
   {date:iso(sat(-2)),group:'Juvenile',team:'U14 Girls',opponent:'Donard-Glen',home:'Away',score:'3-06 v 1-04',result:'W'}
 ];
-// Turns one row (sample or Sheet) into a fixture. A row with no readable date is dropped.
+// Turns one row (sample or CLUB.fixtures) into a fixture. A row with no readable date is dropped.
 // Filter buttons: the code comes from the Section cell, or from the Team text when Section names none
 // (old "Juvenile" rows). Juvenile comes from Section and Team: U18 and younger, Minor, Academy, boys, girls.
 const CODES={football:'Football',ladies:'Ladies Football',hurling:'Hurling',camogie:'Camogie'};
@@ -1542,7 +1513,8 @@ function normFx(r){const d=parseDate(r.date);if(!d)return null;const t=parseTime
     code:codeOf(g)||codeOf(tm)||'football', juv:isJuv(g+' '+tm),
     team:String(r.team??''), opponent:String(r.opponent??''), home:/^(y|h)/i.test(String(r.home??'').trim()),
     score:String(r.score??'').trim(), result:/^[WLD]$/.test(res)?res:''}}
-let fixtures=SAMPLE_FIXTURES.map(normFx).filter(Boolean), fxState='sample';   // 'sample' | 'live' | 'down'
+let fixtures=SAMPLE_FIXTURES.map(normFx).filter(Boolean), fxState='sample';   // 'sample' | 'snapshot' (CLUB.fixtures)
+if((CLUB.fixtures||[]).length){fixtures=CLUB.fixtures.map(normFx).filter(Boolean);fxState='snapshot'}
 // A game counts as upcoming until its day is over. After that it is a result, with or without a score.
 function splitFx(f,a='all'){const t0=today(), list=fixtures.filter(x=>(f==='all'||x.code===f)&&(a==='all'||(a==='juv')===x.juv));
   return {up:list.filter(x=>!x.score&&x.d>=t0).sort((a,b)=>(a.when||a.d)-(b.when||b.d)),
@@ -1554,7 +1526,6 @@ function renderNext(){const now=Date.now();
   const abbr=s=>esc(s.replace(/[^A-Za-zÀ-ÿ]/g,'').slice(0,3).toUpperCase());
   $('#nmVs').innerHTML=nm?`<div class="crest">${esc(CLUB.short)}</div><div class="v">VS</div><div class="crest away">${abbr(nm.opponent)}</div>
     <div class="meta"><b>${esc(nm.team)}</b><span>${fmtDay(nm.d)}${nm.time?' · '+nm.time:''} · ${nm.home?'Home':'Away'}</span></div>`
-    :fxState==='down'?'<div class="meta"><b>Fixtures unavailable</b><span>Check the club Facebook page for this week’s games</span></div>'
     :'<div class="meta"><b>No fixture scheduled</b><span>See the latest results below</span></div>'}
 let curF='all', curAge='all';
 function fxTabs(){const have=new Set(fixtures.map(x=>x.code)), want=CLUB.codes||Object.keys(CODES);
@@ -1566,19 +1537,21 @@ function renderFx(f){curF=f;fxTabs();const {up,res}=splitFx(curF,curAge);
   const card=x=>`<div class="fx"><div class="d"><b>${x.d.getDate()}</b><span>${part(x.d,{month:'short'})}</span></div>
     <div><div class="t">${esc(x.team)}</div><div class="m">${x.home?'<span class="tag home">HOME</span>':'Away'} vs ${esc(x.opponent)}${x.time?' · '+x.time:''}</div></div>
     <div class="s">${x.score?`${esc(x.score)}${x.result?`<br><span class="tag ${x.result}">${({W:'WIN',L:'LOSS',D:'DRAW'})[x.result]}</span>`:''}`:x.d<today()?'<span class="tag D">RESULT TO COME</span>':''}</div></div>`;
-  const down=fxState==='down';
-  $('#fxUp').innerHTML=up.map(card).join('')||`<p class="sub">${down?'Fixtures are unavailable right now.':'No upcoming fixtures.'}</p>`;
-  $('#fxRes').innerHTML=res.map(card).join('')||`<p class="sub">${down?'Results are unavailable right now.':'No recent results.'}</p>`;
+  $('#fxUp').innerHTML=up.map(card).join('')||`<p class="sub">No upcoming fixtures.</p>`;
+  $('#fxRes').innerHTML=res.map(card).join('')||`<p class="sub">No recent results.</p>`;
   [['#fxUp',up],['#fxRes',res]].forEach(([id,l])=>{const c=$(id).parentElement, m=c.querySelector('.more');
     m.dataset.n=l.length; m.hidden=l.length<=5; m.textContent=c.classList.contains('all')?'Show fewer':`Show all ${l.length}`});
   $$('#fixtures .sample').forEach(e=>e.hidden=fxState!=='sample');
-  $('#fxSrc').textContent=fxState==='live'?'Live from the club fixtures sheet.':fxState==='down'?'Fixtures are unavailable right now. Check the club Facebook page for this week’s games.':'Showing sample fixtures.';
+  $('#fxSrc').textContent=fxState==='snapshot'?`From the Wicklow GAA fixtures pages, copied ${CLUB.fixturesAsOf||''}.`:'Showing sample fixtures.';
   renderNext(); tick()}
 $('#fxTabs').onclick=e=>{const b=e.target.closest('button');if(b)renderFx(b.dataset.f)};
 $('#fxAge').onclick=e=>{const b=e.target.closest('button');if(!b)return;curAge=b.dataset.a;
   $$('#fxAge button').forEach(x=>x.classList.toggle('on',x===b));renderFx(curF)};
 lotto=normLotto(CLUB.lotto.sample); paintLotto();
-paintNews(); renderFx('all'); loadPortal(); loadLive(); setInterval(tick,1000);
+// CLUB's dated copies stand in until the portal has news or a lotto jackpot.
+if((CLUB.news||[]).length) CODE.news={list:CLUB.news.map(normNews),state:'snapshot'};
+if(CLUB.lotto.asOf) CODE.lotto={d:normLotto(CLUB.lotto.sample),state:'snapshot'};
+showData(); renderFx('all'); loadPortal(); setInterval(tick,1000);
 $$('#fxSeg button').forEach(b=>b.onclick=()=>{$$('#fxSeg button').forEach(x=>x.classList.toggle('on',x===b));$$('.fx-col').forEach(c=>c.classList.toggle('on',c.dataset.c===b.dataset.c))});
 $$('.fx-col .more').forEach(b=>b.onclick=()=>{const c=b.parentElement;c.classList.toggle('all');b.textContent=c.classList.contains('all')?'Show fewer':`Show all ${b.dataset.n}`});
 // collapse toggles (phone)
@@ -1592,7 +1565,6 @@ const todoHTML = l => (l||[]).map(x=>`<div class="todo"><b>Content to come from 
 function pageHTML(p){
   return `<div class="kicker">${esc(p.k)}</div><h2 class="disp" id="pgTitle">${esc(p.t)}</h2>`
     +(p.p||[]).map(x=>`<p>${linkify(x)}</p>`).join('')
-    +(pagesState==='down'?'<p class="pg-src">This page may be out of date. Check the club Facebook page for the latest.</p>':'')
     +(p.sec||[]).map(s=>`<h3>${esc(s.h)}</h3>${[].concat(s.p||[]).map(x=>`<p>${linkify(x)}</p>`).join('')}`
       +(s.rows?`<dl>${s.rows.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${linkify(b)}</dd></div>`).join('')}</dl>`:'')
       +(s.list?`<ul>${s.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+todoHTML(s.todo)).join('')

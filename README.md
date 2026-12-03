@@ -4,12 +4,11 @@ A concept mockup for a new Blessington GAA & LGFA website. Not the official club
 
 Single-file static page (`index.html`), hosted on GitHub Pages. Club-specific settings live in the `CLUB` object at the top of the script.
 
-Fixtures, results, news, the lotto, the Sponsors Directory, club settings and the club page text come from a Google Sheet. Until the Sheet links are set, the page shows sample data labelled "sample".
+The club changes content in two ways: an email to Bixbo once a month, or the Bixbo portal (notice banner, news, lotto, sponsors). Fixtures, results, news and the lotto show dated copies in `CLUB` until the portal or the Foireann fixtures feed takes over. Sample data is labelled "sample".
 
 | File | What it is for |
 |---|---|
 | `CURRENT.md` | The present goal, the decisions in force and the next step |
-| `SHEET-SETUP.md` | Steps for the club PRO to create and publish the Google Sheet |
-| `sheet-template/` | `setup.gs` builds the Sheet, its checks and the phone forms. One CSV per tab, for local testing and as the starter Club and Pages rows |
+| `DECISIONS.md` | Superseded decisions and why they were dropped |
 | `SPONSORS-CHECK.md` | Sponsor differences against the current club site, to confirm |
-| `LAUNCH.md` | What to do when the club approves launch |
+| `LAUNCH.md` | Superseded by the Bixbo migration runbook; kept for its "Facts to confirm" list |
